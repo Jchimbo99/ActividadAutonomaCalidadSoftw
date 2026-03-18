@@ -1,0 +1,170 @@
+﻿@model ActividadAutonoma.Models.PokemonDetail
+
+@{
+    ViewData["Title"] = Model.Name;
+    string GetTypeColor(string type)
+    {
+        var typeColors = new Dictionary<string, string>
+        {
+            {"normal", "#A8A878"}, {"fire", "#F08030"}, {"water", "#6890F0"},
+            {"electric", "#F8D030"}, {"grass", "#78C850"}, {"ice", "#98D8D8"},
+            {"fighting", "#C03028"}, {"poison", "#A040A0"}, {"ground", "#E0C068"},
+            {"flying", "#A890F0"}, {"psychic", "#F85888"}, {"bug", "#A8B820"},
+            {"rock", "#B8A038"}, {"ghost", "#705898"}, {"dragon", "#7038F8"},
+            {"dark", "#705848"}, {"steel", "#B8B8D0"}, {"fairy", "#EE99AC"}
+        };
+        return typeColors.ContainsKey(type) ? typeColors[type] : "#68A090";
+    }
+}
+
+<div class="container py-4">
+    <div class="text-center mb-4">
+        <h1 class="text-capitalize fw-bold">@Model.Name</h1>
+        <p class="text-muted">#@Model.Id.ToString("000")</p>
+    </div>
+
+    <div class="row justify-content-center">
+      
+        <div class="col-md-5 mb-4 text-center">
+            <img src="@Model.Sprites?.Front_Default"
+                 class="img-fluid mb-3"
+                 alt="@Model.Name"
+                 id="mainPokemonImage" />
+
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                @if (!string.IsNullOrEmpty(Model.Sprites?.Front_Default))
+                {
+                    <img src="@Model.Sprites.Front_Default"
+                         class="pokemon-thumb"
+                         onclick="changeImage('@Model.Sprites.Front_Default')"
+                         alt="Front Default" />
+                }
+                @if (!string.IsNullOrEmpty(Model.Sprites?.Back_Default))
+                {
+                    <img src="@Model.Sprites.Back_Default"
+                         class="pokemon-thumb"
+                         onclick="changeImage('@Model.Sprites.Back_Default')"
+                         alt="Back Default" />
+                }
+                @if (!string.IsNullOrEmpty(Model.Sprites?.Front_Shiny))
+                {
+                    <img src="@Model.Sprites.Front_Shiny"
+                         class="pokemon-thumb"
+                         onclick="changeImage('@Model.Sprites.Front_Shiny')"
+                         alt="Front Shiny" />
+                }
+                @if (!string.IsNullOrEmpty(Model.Sprites?.Back_Shiny))
+                {
+                    <img src="@Model.Sprites.Back_Shiny"
+                         class="pokemon-thumb"
+                         onclick="changeImage('@Model.Sprites.Back_Shiny')"
+                         alt="Back Shiny" />
+                }
+                @if (!string.IsNullOrEmpty(Model.Sprites?.Front_Female))
+                {
+                    <img src="@Model.Sprites.Front_Female"
+                         class="pokemon-thumb"
+                         onclick="changeImage('@Model.Sprites.Front_Female')"
+                         alt="Front Female" />
+                }
+                @if (!string.IsNullOrEmpty(Model.Sprites?.Back_Female))
+                {
+                    <img src="@Model.Sprites.Back_Female"
+                         class="pokemon-thumb"
+                         onclick="changeImage('@Model.Sprites.Back_Female')"
+                         alt="Back Female" />
+                }
+            </div>
+        </div>
+
+        
+        <div class="col-md-7">
+            <h4>Tipo</h4>
+            <div class="d-flex gap-2 mb-3">
+                @foreach (var t in Model.Types)
+                {
+                    <span class="badge text-capitalize px-3 py-2"
+                          style="background-color: @GetTypeColor(t.Type.Name); color: white;">
+                        @t.Type.Name
+                    </span>
+                }
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <p><strong>Altura:</strong> @(Model.Height / 10.0)m</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Peso:</strong> @(Model.Weight / 10.0)kg</p>
+                </div>
+            </div>
+
+            <h4>Estadísticas</h4>
+            @foreach (var s in Model.Stats)
+            {
+                <p>@s.Stat.Name: @s.Base_Stat</p>
+                <div class="progress mb-2" style="height: 8px;">
+                    <div class="progress-bar"
+                         role="progressbar"
+                         style="width: @(Math.Min(s.Base_Stat, 150) / 150.0 * 100)%; background-color: #007bff;">
+                    </div>
+                </div>
+            }
+
+            @if (Model.Abilities != null && Model.Abilities.Count > 0)
+            {
+                <h4>Habilidades</h4>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    @foreach (var a in Model.Abilities)
+                    {
+                        <span class="badge bg-light text-dark text-capitalize px-3 py-2">
+                            @a.Ability.Name
+                        </span>
+                    }
+                </div>
+            }
+
+            <a href="@Url.Action("Index", "Poke")" class="btn btn-primary mt-3">
+                Volver a la lista
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function changeImage(src) {
+            document.getElementById('mainPokemonImage').src = src;
+        }
+    </script>
+}
+
+<style>
+    .pokemon-thumb {
+        height: 60px;
+        width: 60px;
+        object-fit: contain;
+        cursor: pointer;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 2px;
+    }
+
+        .pokemon-thumb:hover {
+            border-color: #007bff;
+            transform: scale(1.05);
+        }
+
+    .progress {
+        border-radius: 5px;
+        overflow: hidden;
+    }
+
+    .progress-bar {
+        transition: width 0.5s ease-in-out;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+    }
+</style>
